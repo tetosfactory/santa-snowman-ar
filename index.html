@@ -161,6 +161,9 @@
   <div id="noAR" class="notice">
     この端末・ブラウザではARが使えないようです。3Dで見ることはできます。<br>
     iPhone は <b>Safari</b>、Android は <b>Chrome</b> でひらいてください。
+    <span id="noARChrome" style="display:none"><br>Android の人は、このボタンで Chrome アプリでひらき直してね<br>
+    <a class="chrome-btn" id="chromeLink2" href="#">Chrome でひらく</a><br>
+    <small>（または右上の「⋮」→「Chrome で開く」）</small></span>
   </div>
   <div id="inApp" class="notice">
     LINEなどのアプリの中でひらいているとARが動かないことがあります。<br>
@@ -215,6 +218,12 @@
     document.getElementById('openChrome').classList.add('show');
     // ボタンをおさなくても、まずは自動でChromeへの切りかえを試す（ブラウザによってはボタンが必要）
     setTimeout(() => { location.href = chromeUrl; }, 300);
+  }
+  if (isAndroid) {
+    // 「ARが使えない」と出たときも、Chrome アプリでひらき直すボタンを出す（Chrome の簡易画面対策）
+    document.getElementById('chromeLink2').href = 'intent://' + location.host + location.pathname + location.search +
+      '#Intent;scheme=https;package=com.android.chrome;end';
+    document.getElementById('noARChrome').style.display = 'inline';
   }
   // アプリ内ブラウザ（LINE / Instagram / Facebook など）を案内
   if (!isAndroid && /Line\/|Instagram|FBAN|FBAV|FB_IAB/i.test(ua)) {
