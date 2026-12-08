@@ -210,8 +210,25 @@
     }
   });
   const isAndroid = /Android/i.test(navigator.userAgent);
-  // Android では、Scene Viewer が使えない端末用にブラウザ版ARの入口を常に出しておく
-  if (isAndroid) document.getElementById('altAR').classList.add('show');
+  const altBox = document.getElementById('altAR');
+  // Android では、Google のAR画面（Scene Viewer）が使えない端末用にブラウザ版ARの入口を出しておく
+  if (isAndroid) altBox.classList.add('show');
+  // Scene Viewer が開けずにもどってきた端末は、次からブラウザ版AR（WebXR）を使う
+  const FALLBACK_KEY = 'santaSnowmanUseWebXR';
+  function useBrowserAR() {
+    try { localStorage.setItem(FALLBACK_KEY, '1'); } catch {}
+    mv.setAttribute('ar-modes', 'webxr scene-viewer quick-look');
+    altBox.innerHTML = 'この端末では Google のAR画面がひらけなかったので、<b>ブラウザ版AR</b>に切りかえました。<br>もう一度「ARでよびだす」をおしてね。<br><small>※写真はスクリーンショット、動画は「スクリーンレコード」でとってね</small>';
+    altBox.classList.add('show');
+  }
+  if (isAndroid) {
+    let remembered = false;
+    try { remembered = localStorage.getItem(FALLBACK_KEY) === '1'; } catch {}
+    if (remembered || location.hash.includes('no-ar-fallback')) useBrowserAR();
+    window.addEventListener('hashchange', () => {
+      if (location.hash.includes('no-ar-fallback')) useBrowserAR();
+    });
+  }
   document.getElementById('webxrBtn').addEventListener('click', async () => {
     mv.setAttribute('ar-modes', 'webxr');
     await mv.updateComplete;
@@ -228,8 +245,7 @@
     }
     if (e.detail.status === 'not-presenting') hintShown = false;
     if (e.detail.status === 'failed') {
-      // Scene Viewer が開けずにもどってきたときは、ブラウザ版ARを案内
-      if (isAndroid) document.getElementById('altAR').classList.add('show');
+      if (isAndroid && mv.getAttribute('ar-modes').startsWith('scene-viewer')) useBrowserAR();
       else document.getElementById('noAR').classList.add('show');
     }
   });
