@@ -4,7 +4,7 @@ QR コードからスマホで開くと、サンタクロースと雪だるま�
 
 - 3D 表示・AR: [`<model-viewer>`](https://modelviewer.dev/)
   - iPhone / iPad: AR Quick Look（Safari）
-  - Android: Scene Viewer（ARCore の床認識を優先）→ 使えない端末は WebXR（Chrome）
+  - Android: WebXR（Chrome。床が見つかるまで案内を表示）→ 使えない端末は Scene Viewer
 - モデル: `models/santa_snowman.glb`（Blender で制作。サンタ約1.0m・雪だるま約0.87m、2体をくっつけて配置（横幅約1.5m））
 - AR 中は 2 本指で拡大・縮小できます（`ar-scale="auto"`）
 

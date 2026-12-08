@@ -112,6 +112,10 @@
     font-size: 14px;
   }
   footer { text-align: center; font-size: 12px; color: #889; padding: 0 16px 28px; }
+  .ar-prompt{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);
+    background:rgba(0,0,0,.6);color:#fff;padding:14px 20px;border-radius:16px;
+    font-size:18px;line-height:1.5;text-align:center;font-weight:bold;width:max-content;max-width:86vw}
+  .ar-prompt small{font-size:14px;font-weight:normal}
 </style>
 </head>
 <body>
@@ -126,7 +130,7 @@
     src="models/santa_snowman.glb"
     alt="にっこり手をふるサンタクロースと、ニット帽の雪だるま"
     ar
-    ar-modes="scene-viewer webxr quick-look"
+    ar-modes="webxr scene-viewer quick-look"
     ar-placement="floor"
     ar-scale="auto"
     camera-controls
@@ -136,6 +140,7 @@
     exposure="1.05"
     interaction-prompt="none">
     <button slot="ar-button" class="ar-btn">📷 ARでよびだす</button>
+    <div slot="ar-prompt" class="ar-prompt">📱 スマホを床に向けて<br>ゆっくり左右に動かしてね<br><small>床が見つかると2人があらわれるよ</small></div>
   </model-viewer>
   <p class="hint3d">指でぐるっと回して見られるよ</p>
 
