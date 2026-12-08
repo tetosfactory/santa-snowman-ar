@@ -121,6 +121,9 @@
     text-align:center;font-weight:bold;width:max-content;max-width:86vw;pointer-events:none}
   model-viewer[ar-status="session-started"] .shot-hint.show,
   model-viewer[ar-status="object-placed"] .shot-hint.show{display:block}
+  .notice.chrome { background:#fff7e0; border-color:#f0c24b; text-align:center; font-weight:bold; }
+  .chrome-btn { display:inline-block; margin:10px 0 4px; padding:12px 26px; font-size:18px; color:#fff;
+    background:#1f8a4c; border-radius:999px; text-decoration:none; box-shadow:0 3px 0 #13502f; }
 </style>
 </head>
 <body>
@@ -150,6 +153,11 @@
   </model-viewer>
   <p class="hint3d">指でぐるっと回して見られるよ</p>
 
+  <div id="openChrome" class="notice chrome">
+    このままではARが使えないブラウザでひらいています。<br>
+    下のボタンで <b>Chrome</b> にきりかえてね。<br>
+    <a id="chromeLink" class="chrome-btn" href="#">Chrome でひらく</a>
+  </div>
   <div id="noAR" class="notice">
     この端末・ブラウザではARが使えないようです。3Dで見ることはできます。<br>
     iPhone は <b>Safari</b>、Android は <b>Chrome</b> でひらいてください。
@@ -190,13 +198,31 @@
 
 <script>
   const mv = document.getElementById('mv');
+  const ua = navigator.userAgent;
+  // LINE の中でひらいたときは、自動で外のブラウザ（Android は Chrome / iPhone は Safari）でひらき直す
+  if (/Line\//i.test(ua) && !/openExternalBrowser=1/.test(location.search)) {
+    const u = new URL(location.href);
+    u.searchParams.set('openExternalBrowser', '1');
+    location.replace(u.toString());
+  }
+  // Android で Chrome 以外（Google アプリ内ブラウザ・Mi ブラウザ・SNSアプリ内など）なら Chrome にきりかえる
+  const isAndroid = /Android/i.test(ua);
+  const notChrome = /GSA\/|; wv\)|MiuiBrowser|XiaoMi|HeyTap|Instagram|FBAN|FBAV|FB_IAB|Firefox|Line\//i.test(ua);
+  if (isAndroid && notChrome) {
+    const chromeUrl = 'intent://' + location.host + location.pathname + location.search +
+      '#Intent;scheme=https;package=com.android.chrome;end';
+    document.getElementById('chromeLink').href = chromeUrl;
+    document.getElementById('openChrome').classList.add('show');
+    // ボタンをおさなくても、まずは自動でChromeへの切りかえを試す（ブラウザによってはボタンが必要）
+    setTimeout(() => { location.href = chromeUrl; }, 300);
+  }
   // アプリ内ブラウザ（LINE / Instagram / Facebook など）を案内
-  if (/Line\/|Instagram|FBAN|FBAV|FB_IAB/i.test(navigator.userAgent)) {
+  if (!isAndroid && /Line\/|Instagram|FBAN|FBAV|FB_IAB/i.test(ua)) {
     document.getElementById('inApp').classList.add('show');
   }
   // ARが使えない端末では案内を出す（読み込み後に判定）
   mv.addEventListener('load', () => {
-    if (!mv.canActivateAR) {
+    if (!mv.canActivateAR && !(isAndroid && notChrome)) {
       document.getElementById('noAR').classList.add('show');
     }
   });
