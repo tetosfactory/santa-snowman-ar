@@ -121,6 +121,15 @@
     text-align:center;font-weight:bold;width:max-content;max-width:86vw;pointer-events:none}
   model-viewer[ar-status="session-started"] .shot-hint.show,
   model-viewer[ar-status="object-placed"] .shot-hint.show{display:block}
+  .ar-menu { margin: 14px 0 0; text-align: center; }
+  .ar-menu-title { margin: 0 0 8px; font-size: 17px; font-weight: bold; color: var(--green); }
+  .ar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ar-pick { border: 0; border-radius: 16px; padding: 12px 6px; font: inherit; font-size: 18px; font-weight: bold;
+    color: #fff; background: var(--green); box-shadow: 0 4px 0 #13502f; }
+  .ar-pick span { display: block; font-size: 30px; line-height: 1.2; }
+  .ar-pick:active { transform: translateY(3px); box-shadow: 0 1px 0 #13502f; }
+  .ar-pick:disabled { opacity: .5; }
+  .ar-menu-note { margin: 8px 0 0; font-size: 13px; color: #667; }
 </style>
 </head>
 <body>
@@ -132,7 +141,8 @@
 <main>
   <model-viewer
     id="mv"
-    src="models/santa_snowman.glb"
+    src="models/santa_snowman_anim.glb"
+    ios-src="models/santa_snowman_still.usdz"
     alt="にっこり手をふるサンタクロースと、ニット帽の雪だるま"
     ar
     ar-modes="webxr scene-viewer quick-look"
@@ -144,11 +154,22 @@
     shadow-intensity="1"
     exposure="1.05"
     interaction-prompt="none">
-    <button slot="ar-button" class="ar-btn">📷 ARでよびだす</button>
+    <button slot="ar-button" hidden aria-hidden="true" tabindex="-1"></button>
     <div id="shotHint" class="shot-hint">📸 写真はスクリーンショット<br>🎥 動画は「スクリーンレコード」でとってね</div>
     <div slot="ar-prompt" class="ar-prompt">📱 スマホを床に向けて<br>ゆっくり左右に動かしてね<br><small>床が見つかると2人があらわれるよ</small></div>
   </model-viewer>
   <p class="hint3d">指でぐるっと回して見られるよ</p>
+
+  <div class="ar-menu">
+    <p class="ar-menu-title">📷 どの2人をよびだす？</p>
+    <div class="ar-grid">
+      <button class="ar-pick" data-anim="" data-usdz="still"><span>🎅⛄</span>ふつう</button>
+      <button class="ar-pick" data-anim="jump" data-usdz="jump"><span>🐰</span>ジャンプ</button>
+      <button class="ar-pick" data-anim="dance" data-usdz="dance"><span>💃</span>ダンス</button>
+      <button class="ar-pick" data-anim="spin" data-usdz="spin"><span>🌀</span>くるくる</button>
+    </div>
+    <p class="ar-menu-note">おすと、その動きのままARでよびだすよ</p>
+  </div>
 
   <div id="noAR" class="notice">
     この端末・ブラウザではARが使えないようです。3Dで見ることはできます。<br>
@@ -162,7 +183,7 @@
   <section>
     <h2>あそびかた</h2>
     <ol class="steps">
-      <li>緑の「<b>ARでよびだす</b>」ボタンをおす</li>
+      <li>「<b>ふつう・ジャンプ・ダンス・くるくる</b>」から、すきな動きのボタンをおす</li>
       <li>スマホを<b>床</b>に向けて、ゆっくり左右に動かす<br>床が見つかるまで少し待ってね（明るい場所・もようのある床だと見つけやすいよ）</li>
       <li>サンタさんと雪だるまが床にあらわれるよ！<br>指で動かしたり、<b>2本指でひろげたり・つまんだり</b>すると大きさを変えられるよ</li>
       <li>2人の<b>となり</b>に立って、おうちの人にとってもらおう</li>
@@ -199,6 +220,16 @@
     if (!mv.canActivateAR) {
       document.getElementById('noAR').classList.add('show');
     }
+  });
+  // 動きのボタン：3Dの見本の動きを切りかえて、そのままARでよびだす
+  document.querySelectorAll('.ar-pick').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const anim = btn.dataset.anim;
+      mv.setAttribute('ios-src', 'models/santa_snowman_' + btn.dataset.usdz + '.usdz');
+      if (anim) { mv.animationName = anim; mv.currentTime = 0; mv.play(); }
+      else { mv.pause(); mv.animationName = 'jump'; mv.currentTime = 0; mv.pause(); }
+      if (mv.canActivateAR) mv.activateAR();
+    });
   });
   let hintShown = false;
   mv.addEventListener('ar-status', (e) => {
