@@ -217,6 +217,8 @@
   }
   // ARが使えない端末では案内を出す（読み込み後に判定）
   mv.addEventListener('load', () => {
+    // 最初は「ふつう」の立ち姿（ジャンプの0秒目＝止まった姿）で表示
+    mv.animationName = 'jump'; mv.currentTime = 0; mv.pause();
     if (!mv.canActivateAR) {
       document.getElementById('noAR').classList.add('show');
     }
