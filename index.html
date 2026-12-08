@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>サンタと雪だるまといっしょに写真をとろう！</title>
 <meta name="description" content="QRコードから、サンタさんと雪だるまをARで床に呼び出して記念撮影できます。">
-<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<script type="module" src="./assets/model-viewer.min.js"></script>
 <style>
   :root {
     --red: #d8262f;
@@ -121,6 +121,9 @@
     text-align:center;font-weight:bold;width:max-content;max-width:86vw;pointer-events:none}
   model-viewer[ar-status="session-started"] .shot-hint.show,
   model-viewer[ar-status="object-placed"] .shot-hint.show{display:block}
+  .notice.alt { background:#eef6ff; border-color:#9cc3ef; color:#234; text-align:center; }
+  .alt-btn { margin:8px 0 4px; padding:10px 18px; font-size:16px; font-weight:bold; border:0; border-radius:999px;
+    background:#2a6fdb; color:#fff; box-shadow:0 3px 0 #1a4a96; }
 </style>
 </head>
 <body>
@@ -135,7 +138,7 @@
     src="models/santa_snowman.glb"
     alt="にっこり手をふるサンタクロースと、ニット帽の雪だるま"
     ar
-    ar-modes="webxr scene-viewer quick-look"
+    ar-modes="scene-viewer quick-look webxr"
     ar-placement="floor"
     ar-scale="auto"
     camera-controls
@@ -149,6 +152,12 @@
     <div slot="ar-prompt" class="ar-prompt">📱 スマホを床に向けて<br>ゆっくり左右に動かしてね<br><small>床が見つかると2人があらわれるよ</small></div>
   </model-viewer>
   <p class="hint3d">指でぐるっと回して見られるよ</p>
+
+  <div id="altAR" class="notice alt">
+    AR画面がひらかずにこのページにもどってしまうときは<br>
+    <button id="webxrBtn" class="alt-btn">ブラウザ版ARでひらく</button><br>
+    <small>※ブラウザ版には撮影ボタンがありません。スクリーンショット・画面録画でとってね</small>
+  </div>
 
   <div id="noAR" class="notice">
     この端末・ブラウザではARが使えないようです。3Dで見ることはできます。<br>
@@ -177,9 +186,9 @@
           🎥 <b>動画</b>：同じボタンを<b>長おし</b>（はなすと録画おわり）<br>
           とった写真・動画は「写真」アプリに保存されます。</dd>
       <dt>Android</dt>
-      <dd>📸 <b>写真</b>：<b>スクリーンショット</b>（多くの機種は「電源ボタン」と「音量下ボタン」を同時におす）<br>
-          🎥 <b>動画</b>：画面の上から下へ2回スワイプして、<b>「スクリーンレコード」</b>（機種により「画面録画」）をおす。録画が始まったらARを出そう。止めるときは、もう一度上からスワイプして停止<br>
-          <small>※ボタンが見つからないときは、えんぴつマーク（編集）から追加できます。</small></dd>
+      <dd>📸 <b>写真</b>：AR画面の<b>カメラボタン</b>をタップ（ボタンがない機種はスクリーンショット）<br>
+          🎥 <b>動画</b>：AR画面の<b>カメラボタンを長おし</b>で録画できる機種もあります。できないときは、画面の上から下へ2回スワイプして<b>「スクリーンレコード」</b>（機種により「画面録画」）をおしてからARを出そう<br>
+          <small>※スクリーンレコードのボタンが見つからないときは、えんぴつマーク（編集）から追加できます。</small></dd>
     </dl>
   </section>
 
@@ -200,6 +209,15 @@
       document.getElementById('noAR').classList.add('show');
     }
   });
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  // Android では、Scene Viewer が使えない端末用にブラウザ版ARの入口を常に出しておく
+  if (isAndroid) document.getElementById('altAR').classList.add('show');
+  document.getElementById('webxrBtn').addEventListener('click', async () => {
+    mv.setAttribute('ar-modes', 'webxr');
+    await mv.updateComplete;
+    try { await mv.activateAR(); }
+    catch { document.getElementById('noAR').classList.add('show'); }
+  });
   let hintShown = false;
   mv.addEventListener('ar-status', (e) => {
     if (e.detail.status === 'object-placed' && !hintShown) {
@@ -210,7 +228,9 @@
     }
     if (e.detail.status === 'not-presenting') hintShown = false;
     if (e.detail.status === 'failed') {
-      document.getElementById('noAR').classList.add('show');
+      // Scene Viewer が開けずにもどってきたときは、ブラウザ版ARを案内
+      if (isAndroid) document.getElementById('altAR').classList.add('show');
+      else document.getElementById('noAR').classList.add('show');
     }
   });
 </script>
